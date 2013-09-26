@@ -424,10 +424,12 @@ public class SimpleMonthView extends View {
     private void drawMonthDayLabels(Canvas canvas) {
         int y = MONTH_HEADER_SIZE - (MONTH_DAY_LABEL_TEXT_SIZE / 2);
         int dayWidthHalf = (mWidth - mPadding * 2) / (mNumDays * 2);
+        boolean bRTL = shallMirror();
 
         for (int i = 0; i < mNumDays; i++) {
             int calendarDay = (i + mWeekStart) % mNumDays;
-            int x = (2 * i + 1) * dayWidthHalf + mPadding;
+            int index = bRTL ? mNumDays - i - 1 : i;
+            int x = (2 * index + 1) * dayWidthHalf + mPadding;
             mDayLabelCalendar.set(Calendar.DAY_OF_WEEK, calendarDay);
             canvas.drawText(mDayLabelCalendar.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.SHORT,
                     Locale.getDefault()).toUpperCase(Locale.getDefault()), x, y,
@@ -446,8 +448,10 @@ public class SimpleMonthView extends View {
                 + MONTH_HEADER_SIZE;
         int dayWidthHalf = (mWidth - mPadding * 2) / (mNumDays * 2);
         int j = findDayOffset();
+        boolean bRTL = shallMirror();
         for (int dayNumber = 1; dayNumber <= mNumCells; dayNumber++) {
-            int x = (2 * j + 1) * dayWidthHalf + mPadding;
+            int iDayIndex = bRTL ? mNumDays - j - 1 : j;
+            int x = (2 * iDayIndex + 1) * dayWidthHalf + mPadding;
             if (mSelectedDay == dayNumber) {
                 canvas.drawCircle(x, y - (MINI_DAY_NUMBER_TEXT_SIZE / 3), DAY_SELECTED_CIRCLE_SIZE,
                         mSelectedCirclePaint);
@@ -490,6 +494,9 @@ public class SimpleMonthView extends View {
         int row = (int) (y - MONTH_HEADER_SIZE) / mRowHeight;
         int column = (int) ((x - dayStart) * mNumDays / (mWidth - dayStart - mPadding));
 
+        if (shallMirror()) {
+            column = mNumDays - column - 1;
+        }
         int day = column - findDayOffset() + 1;
         day += row * mNumDays;
         if (day < 1 || day > mNumCells) {
@@ -683,5 +690,12 @@ public class SimpleMonthView extends View {
      */
     public interface OnDayClickListener {
         public void onDayClick(SimpleMonthView view, CalendarDay day);
+    }
+
+    /**
+     * Check whether need to mirror.
+     */
+    private boolean shallMirror() {
+        return View.LAYOUT_DIRECTION_RTL == getLayoutDirection();
     }
 }
